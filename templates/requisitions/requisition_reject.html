@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Recusar requisição #{{ requisition.pk }}{% endblock %}
+{% block topbar_title %}Recusar requisição{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{{ requisition.get_absolute_url }}">{% icon 'arrow-left' 16 %} Requisição #{{ requisition.pk }}</a>
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>Recusar requisição #{{ requisition.pk }}</h1>
+      <p class="muted">{{ requisition.employee_name }} · {{ requisition.manager.name }} ({{ requisition.department.name }})</p>
+    </div>
+  </div>
+
+  <form class="card card--narrow" method="post" novalidate data-once>
+    {% csrf_token %}
+    <div class="card__body stack">
+      <p class="muted">O estoque não será alterado. O motivo fica visível no histórico.</p>
+      {% include 'partials/field.html' with field=form.reason %}
+    </div>
+    <div class="card__footer">
+      <a class="btn btn--ghost" href="{{ requisition.get_absolute_url }}">Cancelar</a>
+      <button class="btn btn--danger" type="submit">Confirmar recusa</button>
+    </div>
+  </form>
+{% endblock %}

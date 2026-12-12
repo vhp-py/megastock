@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static core_tags %}
+
+{% block title %}Nova requisição{% endblock %}
+{% block topbar_title %}Nova requisição{% endblock %}
+
+{% block extra_head %}
+  <script src="{% static 'js/formset.js' %}" defer></script>
+{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>Nova requisição</h1>
+      <p class="muted">A data e a hora são registradas automaticamente ao enviar.</p>
+    </div>
+  </div>
+
+  <form method="post" data-requisition-form novalidate>
+    {% csrf_token %}
+    <div class="grid-2">
+      <div class="stack">
+        <section class="card" aria-labelledby="who-title">
+          <div class="card__header"><h2 id="who-title">Solicitação</h2></div>
+          <div class="card__body">
+            {% if form.non_field_errors %}
+              <div class="alert alert--danger" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <div class="form-grid">
+              {% include 'partials/field.html' with field=form.manager %}
+              {% include 'partials/field.html' with field=form.department %}
+              {% include 'partials/field.html' with field=form.employee_name full=True %}
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="items-title">
+          <div class="card__header">
+            <h2 id="items-title">Itens</h2>
+            <span class="muted">Produto e quantidade</span>
+          </div>
+          <div class="card__body stack">
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}
+              <div class="items-empty-error" role="alert">
+                {% for error in formset.non_form_errors %}{{ error }} {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="items" data-items>
+              {% for item_form in formset %}
+                {% include 'requisitions/partials/item_row.html' with item_form=item_form number=forloop.counter %}
+              {% endfor %}
+            </div>
+
+            <div>
+              <button class="btn btn--secondary" type="button" data-add-item>
+                {% icon 'plus' 18 %} Adicionar item
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="card" aria-labelledby="help-title">
+        <div class="card__header"><h2 id="help-title">Como funciona</h2></div>
+        <div class="card__body stack">
+          <p class="muted">1. Escolha o gestor; o setor é preenchido automaticamente.</p>
+          <p class="muted">2. Digite o nome do colaborador que vai receber o material.</p>
+          <p class="muted">3. Adicione os produtos. O saldo atual aparece abaixo de cada produto.</p>
+          <p class="muted">4. O almoxarifado é notificado e, ao aceitar, o estoque é descontado.</p>
+          <button class="btn btn--primary btn--block" type="submit">
+            {% icon 'check' 18 %} Enviar requisição
+          </button>
+          <a class="btn btn--ghost btn--block" href="{% url 'dashboard' %}">Cancelar</a>
+        </div>
+      </aside>
+    </div>
+  </form>
+
+  <template id="item-template">
+    {% include 'requisitions/partials/item_row.html' with item_form=formset.empty_form number='' %}
+  </template>
+{% endblock %}

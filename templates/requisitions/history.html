@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Histórico{% endblock %}
+{% block topbar_title %}Histórico{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>Histórico de requisições</h1>
+      <p class="muted">
+        {% if filter_form.has_filters %}{{ paginator.count }} requisição(ões) com os filtros aplicados.
+        {% else %}Todas as requisições, das mais recentes para as mais antigas.{% endif %}
+      </p>
+    </div>
+    <div class="page-header__actions">
+      <a class="btn btn--secondary" href="{% url 'requisitions:export' %}{% querystring page=None %}">
+        {% icon 'download' 18 %} Exportar para Excel
+      </a>
+    </div>
+  </div>
+
+  <div class="stack">
+    <form class="card" method="get" role="search" aria-label="Filtrar histórico">
+      <div class="card__body">
+        <div class="filters">
+          {% include 'partials/field.html' with field=filter_form.manager %}
+          {% include 'partials/field.html' with field=filter_form.department %}
+          {% include 'partials/field.html' with field=filter_form.product %}
+          {% include 'partials/field.html' with field=filter_form.date %}
+          {% include 'partials/field.html' with field=filter_form.status %}
+          <div class="filters__actions">
+            <button class="btn btn--primary" type="submit">{% icon 'filter' 16 %} Filtrar</button>
+            <a class="btn btn--ghost" href="{% url 'requisitions:history' %}">Limpar</a>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <section class="card" aria-label="Resultados">
+      {% include 'partials/requisition_table.html' with requisitions=requisitions empty_message='Nenhuma requisição encontrada para os filtros escolhidos.' %}
+      {% include 'partials/pagination.html' %}
+    </section>
+  </div>
+{% endblock %}

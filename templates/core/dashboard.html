@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>Olá, {{ user.first_name|default:user.username }}</h1>
+      <p class="muted">Resumo das requisições de materiais.</p>
+    </div>
+    {% if can_create_requisition %}
+      <div class="page-header__actions">
+        <a class="btn btn--primary" href="{% url 'requisitions:create' %}">
+          {% icon 'plus' 18 %} Nova requisição
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="stack">
+    <section class="stats" aria-label="Resumo">
+      <a class="card stat" href="{% url 'requisitions:history' %}?status=pending">
+        <span class="stat__icon stat__icon--warning">{% icon 'clock' 24 %}</span>
+        <span>
+          <span class="stat__value">{{ pending_count }}</span>
+          <span class="stat__label d-block">Requisições pendentes</span>
+        </span>
+      </a>
+      <a class="card stat" href="{% url 'requisitions:history' %}?date={% now 'Y-m-d' %}">
+        <span class="stat__icon">{% icon 'calendar' 24 %}</span>
+        <span>
+          <span class="stat__value">{{ today_count }}</span>
+          <span class="stat__label d-block">Requisições de hoje</span>
+        </span>
+      </a>
+      {% if is_warehouse %}
+        <a class="card stat" href="{% url 'inventory:list' %}?stock=low">
+          <span class="stat__icon stat__icon--danger">{% icon 'alert' 24 %}</span>
+          <span>
+            <span class="stat__value">{{ low_stock_count }}</span>
+            <span class="stat__label d-block">Produtos com estoque baixo</span>
+          </span>
+        </a>
+      {% endif %}
+    </section>
+
+    {% if is_warehouse %}
+      <section class="card{% if pending_requisitions %} card--highlight{% endif %}" aria-labelledby="pending-title">
+        <div class="card__header">
+          <h2 id="pending-title">Aguardando análise</h2>
+          {% if pending_count > 5 %}
+            <a href="{% url 'requisitions:history' %}?status=pending">Ver todas as {{ pending_count }} pendentes</a>
+          {% endif %}
+        </div>
+        {% if pending_requisitions %}
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Nº</th>
+                  <th scope="col">Recebida</th>
+                  <th scope="col">Gestor / setor</th>
+                  <th scope="col">Colaborador</th>
+                  <th scope="col">Itens</th>
+                  <th scope="col"><span class="sr-only">Ação</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for requisition in pending_requisitions %}
+                  <tr>
+                    <td>#{{ requisition.pk }}</td>
+                    <td class="nowrap">{{ requisition.created_at|date:'d/m H:i' }}</td>
+                    <td>{{ requisition.manager.name }}<br><span class="muted">{{ requisition.department.name }}</span></td>
+                    <td>{{ requisition.employee_name }}</td>
+                    <td>{{ requisition.items.all|length }}</td>
+                    <td class="num">
+                      <a class="btn btn--primary btn--sm" href="{{ requisition.get_absolute_url }}">Analisar</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty">
+            {% icon 'check' 32 %}
+            <span>Nenhuma requisição pendente. Tudo em dia!</span>
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    <section class="card" aria-labelledby="recent-title">
+      <div class="card__header">
+        <h2 id="recent-title">Últimas requisições</h2>
+        <a href="{% url 'requisitions:history' %}">Ver todas</a>
+      </div>
+      {% include 'partials/requisition_table.html' with requisitions=recent_requisitions empty_message='Nenhuma requisição registrada ainda.' %}
+    </section>
+  </div>
+{% endblock %}

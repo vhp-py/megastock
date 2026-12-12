@@ -1,0 +1,6 @@
+Django>=6.0,<6.1
+openpyxl>=3.1,<4
+whitenoise>=6.9,<7
+# Servidor de aplicação: waitress (Windows ou Linux).
+# Em servidor Linux, gunicorn também pode ser usado: pip install gunicorn
+waitress>=3.0,<4

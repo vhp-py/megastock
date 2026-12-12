@@ -1,0 +1,26 @@
+{% load core_tags %}
+<div class="item-row" data-item-row>
+  {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+  <div class="field{% if item_form.product.errors %} has-error{% endif %}">
+    <label for="{{ item_form.product.id_for_label }}">
+      Produto <span data-item-number>{{ number }}</span> <span class="field__required" aria-hidden="true">*</span>
+    </label>
+    {{ item_form.product }}
+    <span class="item-row__stock" data-stock-info aria-live="polite"></span>
+    {{ item_form.product.errors }}
+  </div>
+  <div class="field{% if item_form.quantity.errors %} has-error{% endif %}">
+    <label for="{{ item_form.quantity.id_for_label }}">
+      Quantidade <span class="field__required" aria-hidden="true">*</span>
+    </label>
+    {{ item_form.quantity }}
+    {{ item_form.quantity.errors }}
+  </div>
+  <button class="btn btn--ghost btn--icon item-row__remove" type="button"
+          data-remove-item aria-label="Remover item" title="Remover item">
+    {% icon 'trash' 18 %}
+  </button>
+  {% if item_form.non_field_errors %}
+    <div class="field--full field__error">{{ item_form.non_field_errors }}</div>
+  {% endif %}
+</div>

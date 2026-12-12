@@ -1,0 +1,51 @@
+{% load static core_tags %}<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>{% block title %}MegaStock{% endblock %} · Megalaser</title>
+  <script>
+    // Applied before the CSS to avoid a flash of the wrong theme.
+    (function () {
+      var theme = 'dark';
+      try { theme = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <script src="{% static 'js/theme.js' %}" defer></script>
+  <script src="{% static 'js/ui.js' %}" defer></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+{% block body %}
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <div class="app{% if not user.is_authenticated %} app--public{% endif %}">
+    {% if user.is_authenticated %}
+      {% include 'partials/sidebar.html' %}
+      <div class="sidebar-backdrop"></div>
+    {% endif %}
+    <div class="main">
+      {% if user.is_authenticated %}{% include 'partials/topbar.html' %}{% endif %}
+      <main class="content" id="conteudo" tabindex="-1">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% if is_warehouse %}
+    <div id="notification-config" hidden
+         data-url="{% url 'notifications:count' %}"
+         data-interval="{{ notification_poll_ms }}"
+         data-initial="{{ unread_notifications }}"></div>
+    <div id="notification-live" class="sr-only" aria-live="polite"></div>
+    <script src="{% static 'js/notifications.js' %}" defer></script>
+  {% endif %}
+{% endblock %}
+  {% include 'partials/messages.html' %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

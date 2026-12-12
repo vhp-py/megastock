@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Entrar{% endblock %}
+
+{% block body %}
+  <div class="auth">
+    <button class="btn btn--ghost btn--icon auth__theme" type="button" data-theme-toggle
+            aria-label="Alternar tema" title="Alternar tema">
+      <span class="theme-icon theme-icon--dark">{% icon 'sun' %}</span>
+      <span class="theme-icon theme-icon--light">{% icon 'moon' %}</span>
+    </button>
+
+    <main class="auth__card">
+      <div class="auth__brand">
+        {% include 'partials/logo_mark.html' %}
+        <h1 class="auth__title brand__name">Mega<span>Stock</span></h1>
+        <p class="muted">Requisições de materiais do almoxarifado</p>
+      </div>
+
+      <form class="card" method="post" action="{% url 'login' %}" novalidate data-once>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="card__body stack">
+          <h2>Entrar</h2>
+          {% if form.non_field_errors %}
+            <div class="alert alert--danger" role="alert">
+              {% icon 'alert' 18 %}
+              <span>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</span>
+            </div>
+          {% endif %}
+          {% include 'partials/field.html' with field=form.username %}
+          {% include 'partials/field.html' with field=form.password %}
+          <button class="btn btn--primary btn--block" type="submit">Entrar</button>
+        </div>
+      </form>
+      <p class="muted auth__note">
+        Esqueceu a senha? Procure o administrador do sistema.
+      </p>
+    </main>
+  </div>
+{% endblock %}

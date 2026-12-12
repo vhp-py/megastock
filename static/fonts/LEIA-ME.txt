@@ -1,0 +1,12 @@
+Fonte da marca: Megalaser
+=========================
+
+Coloque aqui o arquivo da fonte com este nome exato:
+
+  Megalaser.woff2
+
+Ele já é carregado por static/css/tokens.css (@font-face).
+Enquanto os arquivos não estiverem aqui, os títulos usam a fonte do
+sistema (system-ui) automaticamente.
+
+Antes de publicar, confirme a licença de uso da fonte para web.

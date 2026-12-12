@@ -1,0 +1,40 @@
+{% load core_tags %}
+<header class="topbar">
+  <button class="btn btn--ghost btn--icon sidebar-toggle" type="button"
+          data-sidebar-toggle aria-controls="sidebar" aria-expanded="false"
+          aria-label="Abrir menu">
+    {% icon 'menu' %}
+  </button>
+  <span class="topbar__title">{% block topbar_title %}{% endblock %}</span>
+
+  <div class="topbar__actions">
+    {% if is_warehouse %}
+      <a class="btn btn--ghost btn--icon" href="{% url 'notifications:list' %}"
+         data-notification-bell
+         aria-label="Notificações: {{ unread_notifications }} não lida(s)"
+         title="Notificações">
+        {% icon 'bell' %}
+        <span class="badge-count" data-notification-count
+              {% if not unread_notifications %}hidden{% endif %}>{{ unread_notifications }}</span>
+      </a>
+    {% endif %}
+
+    <button class="btn btn--ghost btn--icon" type="button" data-theme-toggle
+            aria-label="Alternar tema" title="Alternar tema">
+      <span class="theme-icon theme-icon--dark">{% icon 'sun' %}</span>
+      <span class="theme-icon theme-icon--light">{% icon 'moon' %}</span>
+    </button>
+
+    <div class="user-chip">
+      <span class="user-chip__name">{{ user.get_full_name|default:user.username }}</span>
+      <span class="user-chip__role">{{ user_role_label }}</span>
+    </div>
+
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="btn btn--secondary btn--sm" type="submit">
+        {% icon 'logout' 16 %} Sair
+      </button>
+    </form>
+  </div>
+</header>

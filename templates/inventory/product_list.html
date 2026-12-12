@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load core_tags humanize %}
+
+{% block title %}Produtos{% endblock %}
+{% block topbar_title %}Produtos{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>Produtos</h1>
+      <p class="muted">
+        {% if is_warehouse %}Cadastro e saldo de estoque do almoxarifado.
+        {% else %}Consulta de produtos e saldo disponível.{% endif %}
+      </p>
+    </div>
+    {% if is_warehouse %}
+      <div class="page-header__actions">
+        <a class="btn btn--primary" href="{% url 'inventory:create' %}">{% icon 'plus' 18 %} Novo produto</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="stack">
+    <form class="card" method="get" role="search" aria-label="Buscar produtos">
+      <div class="card__body">
+        <div class="filters">
+          {% include 'partials/field.html' with field=search_form.q %}
+          {% if is_warehouse %}
+            {% include 'partials/field.html' with field=search_form.stock %}
+          {% endif %}
+          <div class="filters__actions">
+            <button class="btn btn--primary" type="submit">{% icon 'search' 16 %} Buscar</button>
+            <a class="btn btn--ghost" href="{% url 'inventory:list' %}">Limpar</a>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <section class="card" aria-label="Lista de produtos">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Produto</th>
+              <th scope="col" class="hide-sm">Código</th>
+              <th scope="col">Unidade</th>
+              <th scope="col" class="num">Estoque</th>
+              <th scope="col" class="num hide-sm">Mínimo</th>
+              <th scope="col">Situação</th>
+              {% if is_warehouse %}<th scope="col"><span class="sr-only">Ações</span></th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+              <tr class="{% if product.is_active and product.is_low_stock %}is-low{% endif %}{% if not product.is_active %} is-inactive{% endif %}">
+                <td><strong>{{ product.name }}</strong></td>
+                <td class="hide-sm mono">{{ product.code|default:'—' }}</td>
+                <td>{{ product.unit }}</td>
+                <td class="num">{{ product.quantity|intcomma }}</td>
+                <td class="num hide-sm">{{ product.min_quantity|intcomma }}</td>
+                <td>
+                  {% if not product.is_active %}
+                    <span class="badge badge--neutral">Inativo</span>
+                  {% elif product.is_low_stock %}
+                    <span class="badge badge--warning">Estoque baixo</span>
+                  {% else %}
+                    <span class="badge badge--success">OK</span>
+                  {% endif %}
+                </td>
+                {% if is_warehouse %}
+                  <td class="num">
+                    <a class="btn btn--ghost btn--sm" href="{% url 'inventory:update' product.pk %}"
+                       aria-label="Editar {{ product.name }}">{% icon 'edit' 16 %} Editar</a>
+                  </td>
+                {% endif %}
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="7">
+                  <div class="empty">
+                    {% icon 'box' 32 %}
+                    <span>Nenhum produto encontrado.</span>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include 'partials/pagination.html' %}
+    </section>
+  </div>
+{% endblock %}

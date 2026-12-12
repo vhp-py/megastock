@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Requisição #{{ requisition.pk }}{% endblock %}
+{% block topbar_title %}Requisição #{{ requisition.pk }}{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{% url 'requisitions:history' %}">{% icon 'arrow-left' 16 %} Histórico</a>
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>Requisição #{{ requisition.pk }}</h1>
+      <p class="muted">
+        Registrada em {{ requisition.created_at|date:'d/m/Y \à\s H:i' }}
+        {% if requisition.created_by %}por {{ requisition.created_by.get_full_name|default:requisition.created_by.username }}{% endif %}
+      </p>
+    </div>
+    <div class="page-header__actions">
+      {% include 'partials/status_badge.html' with status=requisition.status label=requisition.get_status_display %}
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="stack">
+      <section class="card" aria-labelledby="data-title">
+        <div class="card__header"><h2 id="data-title">Dados da requisição</h2></div>
+        <div class="card__body">
+          <dl class="details">
+            <div><dt>Gestor</dt><dd>{{ requisition.manager.name }}</dd></div>
+            <div><dt>Setor</dt><dd>{{ requisition.department.name }}</dd></div>
+            <div><dt>Colaborador</dt><dd>{{ requisition.employee_name }}</dd></div>
+            <div><dt>Data e hora</dt><dd>{{ requisition.created_at|date:'d/m/Y H:i' }}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="items-title">
+        <div class="card__header">
+          <h2 id="items-title">Itens</h2>
+          <span class="muted">{{ items|length }} produto(s) · {{ total_quantity }} unidade(s)</span>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Produto</th>
+                <th scope="col" class="hide-sm">Código</th>
+                <th scope="col" class="num">Quantidade</th>
+                {% if requisition.is_pending %}
+                  <th scope="col" class="num">Saldo atual</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+                <tr>
+                  <td>{{ item.product.name }}</td>
+                  <td class="hide-sm mono">{{ item.product.code|default:'—' }}</td>
+                  <td class="num">{{ item.quantity }} {{ item.product.unit }}</td>
+                  {% if requisition.is_pending %}
+                    <td class="num">
+                      {% if item.product.quantity < item.quantity %}
+                        <span class="stock-short">{{ item.product.quantity }} {{ item.product.unit }} — insuficiente</span>
+                      {% else %}
+                        <span class="stock-ok">{{ item.product.quantity }} {{ item.product.unit }}</span>
+                      {% endif %}
+                    </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside class="stack">
+      {% if requisition.is_pending %}
+        <section class="card" aria-labelledby="review-title">
+          <div class="card__header"><h2 id="review-title">Análise</h2></div>
+          <div class="card__body stack">
+            {% if can_review %}
+              {% if has_shortage %}
+                <div class="alert alert--warning" role="alert">
+                  {% icon 'alert' 18 %}
+                  <span>Há item com saldo insuficiente. A aprovação será bloqueada até o estoque ser ajustado.</span>
+                </div>
+              {% else %}
+                <p class="muted">Ao aceitar, as quantidades são descontadas do estoque.</p>
+              {% endif %}
+              <form method="post" action="{% url 'requisitions:approve' requisition.pk %}" data-once>
+                {% csrf_token %}
+                <button class="btn btn--success btn--block" type="submit"
+                        {% if has_shortage %}disabled title="Ajuste o estoque antes de aceitar"{% endif %}>
+                  {% icon 'check' 18 %} Aceitar e dar baixa
+                </button>
+              </form>
+              <a class="btn btn--danger btn--block" href="{% url 'requisitions:reject' requisition.pk %}"
+                 data-dialog-open="reject-dialog">
+                {% icon 'x' 18 %} Recusar
+              </a>
+            {% else %}
+              <p class="muted">Aguardando análise do almoxarifado.</p>
+            {% endif %}
+          </div>
+        </section>
+      {% else %}
+        <section class="card" aria-labelledby="review-title">
+          <div class="card__header"><h2 id="review-title">Análise</h2></div>
+          <div class="card__body">
+            <dl class="details">
+              <div><dt>Resultado</dt><dd>{{ requisition.get_status_display }}</dd></div>
+              <div><dt>Analisada por</dt><dd>{{ requisition.reviewed_by.get_full_name|default:requisition.reviewed_by.username|default:'—' }}</dd></div>
+              <div><dt>Analisada em</dt><dd>{{ requisition.reviewed_at|date:'d/m/Y H:i'|default:'—' }}</dd></div>
+              {% if requisition.rejection_reason %}
+                <div class="field--full"><dt>Motivo da recusa</dt><dd>{{ requisition.rejection_reason|linebreaksbr }}</dd></div>
+              {% endif %}
+            </dl>
+          </div>
+        </section>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% if can_review %}
+    <dialog id="reject-dialog" aria-labelledby="reject-dialog-title">
+      <form method="post" action="{% url 'requisitions:reject' requisition.pk %}" data-once>
+        {% csrf_token %}
+        <div class="card__header"><h2 id="reject-dialog-title">Recusar requisição #{{ requisition.pk }}</h2></div>
+        <div class="card__body stack">
+          <p class="muted">O estoque não será alterado. O motivo fica visível no histórico.</p>
+          {% include 'partials/field.html' with field=reject_form.reason %}
+        </div>
+        <div class="card__footer">
+          <button class="btn btn--ghost" type="button" data-dialog-close>Cancelar</button>
+          <button class="btn btn--danger" type="submit">Confirmar recusa</button>
+        </div>
+      </form>
+    </dialog>
+  {% endif %}
+{% endblock %}

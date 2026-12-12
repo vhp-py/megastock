@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}Notificações{% endblock %}
+{% block topbar_title %}Notificações{% endblock %}
+
+{% block content %}
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>Notificações</h1>
+      <p class="muted">Novas requisições recebidas pelo almoxarifado. {{ unread_total }} não lida(s).</p>
+    </div>
+    <div class="page-header__actions">
+      <nav class="tabs" aria-label="Filtro de notificações">
+        <a class="tabs__link {% if show == 'unread' %}is-active{% endif %}" href="{% url 'notifications:list' %}"
+           {% if show == 'unread' %}aria-current="page"{% endif %}>Não lidas</a>
+        <a class="tabs__link {% if show == 'all' %}is-active{% endif %}" href="?show=all"
+           {% if show == 'all' %}aria-current="page"{% endif %}>Todas</a>
+      </nav>
+      {% if unread_total %}
+        <form method="post" action="{% url 'notifications:read_all' %}">
+          {% csrf_token %}
+          <button class="btn btn--secondary" type="submit">{% icon 'check' 16 %} Marcar todas como lidas</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="card" aria-label="Lista de notificações">
+    {% if notifications %}
+      <ul class="notification-list">
+        {% for notification in notifications %}
+          <li class="notification{% if notification.is_read %} is-read{% endif %}">
+            <span class="notification__dot" aria-hidden="true"></span>
+            <div class="notification__body">
+              <p class="notification__message">
+                {% if not notification.is_read %}<span class="sr-only">Não lida: </span>{% endif %}
+                {{ notification.message }}
+              </p>
+              <p class="notification__meta">
+                Requisição #{{ notification.requisition_id }} · {{ notification.created_at|date:'d/m/Y H:i' }}
+                · {% include 'partials/status_badge.html' with status=notification.requisition.status label=notification.requisition.get_status_display %}
+                {% if notification.is_read and notification.read_by %}
+                  · lida por {{ notification.read_by.get_full_name|default:notification.read_by.username }}
+                {% endif %}
+              </p>
+            </div>
+            <div class="notification__actions">
+              <form method="post" action="{% url 'notifications:read' notification.pk %}">
+                {% csrf_token %}
+                <button class="btn btn--primary btn--sm" type="submit">{% icon 'eye' 16 %} Abrir</button>
+              </form>
+              {% if not notification.is_read %}
+                <form method="post" action="{% url 'notifications:read' notification.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="list">
+                  <button class="btn btn--ghost btn--sm" type="submit">Marcar como lida</button>
+                </form>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      {% include 'partials/pagination.html' %}
+    {% else %}
+      <div class="empty">
+        {% icon 'bell' 32 %}
+        <span>{% if show == 'unread' %}Nenhuma notificação não lida.{% else %}Nenhuma notificação ainda.{% endif %}</span>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

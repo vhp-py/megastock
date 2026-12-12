@@ -1,0 +1,49 @@
+{% load core_tags %}
+<aside class="sidebar" id="sidebar" aria-label="Menu principal">
+  <a class="brand" href="{% url 'dashboard' %}">
+    {% include 'partials/logo_mark.html' %}
+    <span class="brand__name">Mega<span>Stock</span></span>
+  </a>
+
+  <nav class="nav" aria-label="Navegação">
+    <span class="nav__label">Menu</span>
+    <a class="nav__link {% nav_active 'dashboard' %}" href="{% url 'dashboard' %}"
+       {% if request.resolver_match.view_name == 'dashboard' %}aria-current="page"{% endif %}>
+      {% icon 'dashboard' %} Dashboard
+    </a>
+    {% if can_create_requisition %}
+      <a class="nav__link {% nav_active 'requisitions:create' %}" href="{% url 'requisitions:create' %}"
+         {% if request.resolver_match.view_name == 'requisitions:create' %}aria-current="page"{% endif %}>
+        {% icon 'plus' %} Nova requisição
+      </a>
+    {% endif %}
+    <a class="nav__link {% nav_active 'requisitions:history' 'requisitions:detail' 'requisitions:reject' %}"
+       href="{% url 'requisitions:history' %}"
+       {% if request.resolver_match.view_name == 'requisitions:history' %}aria-current="page"{% endif %}>
+      {% icon 'history' %} Histórico
+    </a>
+    <a class="nav__link {% nav_active 'inventory:list' 'inventory:create' 'inventory:update' %}"
+       href="{% url 'inventory:list' %}"
+       {% if request.resolver_match.view_name == 'inventory:list' %}aria-current="page"{% endif %}>
+      {% icon 'box' %} Produtos
+    </a>
+    {% if is_warehouse %}
+      <a class="nav__link {% nav_active 'notifications:list' %}" href="{% url 'notifications:list' %}"
+         {% if request.resolver_match.view_name == 'notifications:list' %}aria-current="page"{% endif %}>
+        {% icon 'bell' %} Notificações
+        <span class="badge-count" data-notification-count
+              {% if not unread_notifications %}hidden{% endif %}>{{ unread_notifications }}</span>
+      </a>
+    {% endif %}
+    {% if user.is_superuser %}
+      <span class="nav__label">Administração</span>
+      <a class="nav__link" href="{% url 'admin:index' %}">
+        {% icon 'admin' %} Cadastros (Admin)
+      </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar__footer">
+    MegaStock · v1.0
+  </div>
+</aside>

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+
+{% block title %}{% if object %}Editar {{ object.name }}{% else %}Novo produto{% endif %}{% endblock %}
+{% block topbar_title %}Produtos{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{% url 'inventory:list' %}">{% icon 'arrow-left' 16 %} Produtos</a>
+  <div class="page-header">
+    <div class="page-header__text">
+      <h1>{% if object %}Editar produto{% else %}Novo produto{% endif %}</h1>
+      {% if object %}<p class="muted">{{ object.name }}</p>{% endif %}
+    </div>
+  </div>
+
+  <form class="card card--form" method="post" novalidate>
+    {% csrf_token %}
+    <div class="card__body stack">
+      {% if form.non_field_errors %}
+        <div class="alert alert--danger" role="alert">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="form-grid">
+        {% include 'partials/field.html' with field=form.name full=True %}
+        {% include 'partials/field.html' with field=form.code %}
+        {% include 'partials/field.html' with field=form.unit %}
+        {% include 'partials/field.html' with field=form.quantity %}
+        {% include 'partials/field.html' with field=form.min_quantity %}
+        {% include 'partials/field.html' with field=form.is_active full=True %}
+      </div>
+      {% if object %}
+        <p class="muted">Produtos com histórico não podem ser excluídos. Para tirar de uso, desmarque “Ativo”.</p>
+      {% endif %}
+    </div>
+    <div class="card__footer">
+      <a class="btn btn--ghost" href="{% url 'inventory:list' %}">Cancelar</a>
+      <button class="btn btn--primary" type="submit">{% icon 'check' 18 %} Salvar</button>
+    </div>
+  </form>
+{% endblock %}

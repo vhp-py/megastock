@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Página não encontrada{% endblock %}
+
+{% block content %}
+  <div class="error-page">
+    <div class="stack">
+      <span class="error-page__code">404</span>
+      <h1>Página não encontrada</h1>
+      <p class="muted">O endereço acessado não existe ou foi removido.</p>
+      <p><a class="btn btn--primary" href="{% url 'dashboard' %}">Voltar ao início</a></p>
+    </div>
+  </div>
+{% endblock %}
