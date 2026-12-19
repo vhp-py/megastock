@@ -1,4 +1,5 @@
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, ListView, UpdateView
@@ -68,3 +69,8 @@ class ProductUpdateView(
     template_name = 'inventory/product_form.html'
     success_url = reverse_lazy('inventory:list')
     success_message = 'Produto "%(name)s" atualizado.'
+
+    @transaction.atomic
+    def post(self, request, *args, **kwargs):
+        # Loads, validates and saves under one write lock (see ProductForm).
+        return super().post(request, *args, **kwargs)

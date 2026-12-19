@@ -7,7 +7,8 @@ Usage:
 The first row must have headers. Recognised columns (case and accents
 are ignored): codigo, nome, unidade, quantidade, estoque_minimo.
 Only "nome" is required. With --update, products with the same code
-(or the same name, when there is no code) are updated.
+(or the same name, when there is no code) are updated; missing columns
+and empty cells keep the current value.
 """
 import unicodedata
 
@@ -38,8 +39,6 @@ def normalize(text):
 
 
 def to_int(value, row_number, column):
-    if value in (None, ''):
-        return 0
     try:
         number = int(float(value))
     except (TypeError, ValueError):
@@ -125,25 +124,31 @@ class Command(BaseCommand):
         name = ' '.join(str(cell('name') or '').split())
         if not name:
             return None
-        unit = normalize(cell('unit')) or Unit.UNIT
-        if unit not in VALID_UNITS:
-            raise CommandError(
-                f'Linha {number}: unidade "{unit}" inválida. '
-                f'Use: {", ".join(sorted(VALID_UNITS))}.'
-            )
-        code = str(cell('code') or '').strip() or None
-        return {
-            'code': code,
-            'name': name[:150],
-            'unit': unit,
-            'quantity': to_int(cell('quantity'), number, 'quantidade'),
-            'min_quantity': to_int(
-                cell('min_quantity'), number, 'estoque_minimo',
-            ),
-        }
+        # Only filled cells go into data: new products get the model
+        # defaults and updated ones keep the current value.
+        data = {'name': name[:150]}
+        code = str(cell('code') or '').strip()
+        if code:
+            data['code'] = code
+        unit = normalize(cell('unit'))
+        if unit:
+            if unit not in VALID_UNITS:
+                raise CommandError(
+                    f'Linha {number}: unidade "{unit}" inválida. '
+                    f'Use: {", ".join(sorted(VALID_UNITS))}.'
+                )
+            data['unit'] = unit
+        for field, column in (
+            ('quantity', 'quantidade'),
+            ('min_quantity', 'estoque_minimo'),
+        ):
+            value = cell(field)
+            if value is not None and str(value).strip():
+                data[field] = to_int(value, number, column)
+        return data
 
     def _save(self, data, update):
-        if data['code']:
+        if data.get('code'):
             product = Product.objects.filter(code=data['code']).first()
         else:
             product = Product.objects.filter(

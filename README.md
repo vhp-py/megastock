@@ -165,7 +165,8 @@ A primeira linha da planilha deve ter os cabeçalhos: `codigo`, `nome`,
 `unidade`, `quantidade`, `estoque_minimo` (acentos e maiúsculas são
 ignorados; só `nome` é obrigatório). Unidades aceitas: `un`, `cx`, `pct`,
 `par`, `rl`, `fd`, `kg`, `g`, `m`, `l`, `gl`. Com `--update`, produtos com o
-mesmo código (ou mesmo nome, quando não há código) são atualizados. Use
+mesmo código (ou mesmo nome, quando não há código) são atualizados; colunas
+ausentes e células vazias mantêm o valor atual. Use
 `--dry-run` para conferir sem gravar.
 
 ---
